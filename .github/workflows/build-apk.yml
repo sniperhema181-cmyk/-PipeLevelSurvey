@@ -16,7 +16,9 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Pipe Survey" com.hema.pipesurvey --web-dir=.
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap init "Pipe Survey" com.hema.pipesurvey --web-dir=www
           npx cap add android
           cd android
           chmod +x gradlew
