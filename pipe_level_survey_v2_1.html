@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b35">
+<title>Pipe Level Survey</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#172522;--muted:#64736f;--line:#dce5e2;--brand:#14594d;--soft:#e5f2ee;--warn:#fff4d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#123b35,#1d6858);color:#fff;padding:22px 18px}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d7e9e3;font-size:13px}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:16px;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 10px;border:1px solid #cbd8d4;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;min-width:0}
+.field input:disabled{background:#eef1f0;color:#89938f}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:9px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:11px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}
+.primary{background:var(--brand);color:white}.secondary{background:var(--soft);color:var(--brand)}
+.hidden{display:none!important}.err{color:#a12b2b;font-size:13px;margin-top:10px}.success{color:#176b4f;font-size:13px;margin-top:10px}
+.result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--soft);color:var(--brand);border-radius:30px;padding:5px 10px;font-size:12px;font-weight:700}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:610px;font-size:13px}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#edf4f1;color:#35554d}tr:last-child td{border-bottom:0}
+.ltr{direction:ltr;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:#f3f7f5;border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--muted)}
+.note{background:var(--warn);border:1px solid #f0dfad;padding:11px;border-radius:11px;font-size:12px;line-height:1.7;color:#604b1b}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 22px}
+@media(max-width:520px){.grid{gap:10px}.card{padding:13px}.statgrid{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:white}header{padding:10px}.wrap{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}.actions,.note,.footer{display:none!important}.hidden{display:block!important}.table-wrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:5px}}
+</style>
+</head>
+<body>
+<header><h1>Pipe Level Survey</h1><p>حساب مناسيب وقراءات استيشنات مواسير الصرف</p></header>
+<main class="wrap">
+<section class="card">
+<h2>1) بيانات الفرع والمواسير</h2>
+<div class="grid">
+<div class="field"><label for="branch">طول الفرع بالكامل (متر)</label><input id="branch" type="number" min="0.01" step="0.01" value="30"></div>
+<div class="field"><label for="pipe">طول الماسورة الواحدة (متر)</label><input id="pipe" type="number" min="0.01" step="0.01" value="6"></div>
+<div class="field"><label for="diam">القطر الداخلي (مم)</label><input id="diam" type="number" min="1" step="1" value="600"></div>
+<div class="field"><label for="thick">سمك الجدار (مم) — مطلوب مع Top</label><input id="thick" type="number" min="0.1" step="0.1" placeholder="مثال: 60"></div>
+<div class="field"><label for="ref">مرجع التوزين</label><select id="ref" onchange="toggleThickness()"><option value="invert">Invert — قاع الماسورة الداخلي</option><option value="top">Top — أعلى السطح الخارجي</option></select></div>
+<div class="field"><label for="firstN">عدد نقاط أول ماسورة</label><select id="firstN"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+<div class="field"><label for="otherN">عدد نقاط كل ماسورة بعدها</label><select id="otherN"><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+</div>
+<div class="hint">الافتراضي: أول ماسورة بداية + سنتر + نهاية، وباقي المواسير سنتر + نهاية. نقاط الوصل لا تتكرر. عدد النقاط قابل للتغيير.</div>
+</section>
+
+<section class="card">
+<h2>2) المناسيب وقراءات القامة عند طرفي الفرع</h2>
+<div class="grid">
+<div class="field"><label for="levStart">منسوب Invert عند البداية (م)</label><input id="levStart" type="number" step="0.001" value="100.000"></div>
+<div class="field"><label for="levEnd">منسوب Invert عند النهاية (م)</label><input id="levEnd" type="number" step="0.001" value="99.850"></div>
+<div class="field"><label for="staffStart">قراءة القامة عند البداية (م)</label><input id="staffStart" type="number" step="0.001" value="1.500"></div>
+<div class="field"><label for="staffEnd">قراءة القامة عند النهاية (م)</label><input id="staffEnd" type="number" step="0.001" value="1.650"></div>
+</div>
+<div class="hint">قراءة القامة عند البداية تُستخدم لحساب HI ومنها تُحسب القراءات المطلوبة لكل نقطة. قراءة النهاية للمراجعة والتأكد من ثبات خط النظر.</div>
+</section>
+
+<section class="card">
+<div class="actions">
+<button class="primary" type="button" onclick="calculateSheet()">احسب الاستيشنات</button>
+<button class="secondary" type="button" onclick="resetExample()">إعادة ضبط المثال</button>
+</div>
+<div id="message" aria-live="polite"></div>
+</section>
+
+<section class="card hidden" id="out">
+<div class="result-head"><h2 style="margin:0">3) شيت القراءات</h2><span class="pill" id="summary"></span></div>
+<div class="statgrid" id="stats"></div>
+<div class="table-wrap"><table id="resultTable">
+<thead><tr><th>الاستيشن</th><th>رقم الماسورة</th><th>المسافة من البداية (م)</th><th>المنسوب التصميمي (م)</th><th>قراءة القامة المطلوبة (م)</th></tr></thead>
+<tbody id="resultBody"></tbody></table></div>
+<div class="hint" id="formula"></div>
+<div class="actions" style="margin-top:13px">
+<button class="primary" type="button" onclick="exportCSV()">تصدير Excel (CSV)</button>
+<button class="secondary" type="button" onclick="window.print()">طباعة / حفظ PDF</button>
+</div>
+</section>
+<div class="note"><b>تنبيه مساحي:</b> الحساب يفترض ميلًا منتظمًا بين منسوبي البداية والنهاية، وأن قراءتي القامة على نفس خط النظر دون نقل الجهاز. إذا اختلف HI، لا تعتمد القراءات الناتجة قبل مراجعة الإعدادات.</div>
+<div class="footer">نسخة تجريبية — راجع الحسابات ميدانياً قبل الاعتماد التنفيذي.</div>
+</main>
+
+<script>
+var pipeRows = [];
+var lastMeta = null;
+function el(id){ return document.getElementById(id); }
+function numberValue(id){ var raw=el(id).value.trim(); return raw==='' ? NaN : Number(raw); }
+function fmt(value,digits){ return Number(value).toFixed(digits===undefined?3:digits); }
+function showMessage(message,kind){
+  var box=el('message'); box.className=kind||''; box.textContent=message;
+}
+function toggleThickness(){
+  var isTop=el('ref').value==='top';
+  // Keep the field editable in both modes; it is mandatory only for Top calculations.
+  el('thick').disabled=false;
+  el('thick').required=isTop;
+  el('thick').placeholder=isTop?'مطلوب مع Top — مثال: 60':'اختياري مع Invert';
+}
+function calculateSheet(){
+  try{
+    showMessage('','');
+    var L=numberValue('branch'), P=numberValue('pipe'), D=numberValue('diam');
+    var T=numberValue('thick');
+    var startLevel=numberValue('levStart'), endLevel=numberValue('levEnd');
+    var startStaff=numberValue('staffStart'), endStaff=numberValue('staffEnd');
+    var firstCount=Number(el('firstN').value), otherCount=Number(el('otherN').value);
+    var isTop=el('ref').value==='top';
+
+    if(![L,P,D,startLevel,endLevel,startStaff,endStaff].every(Number.isFinite) || L<=0 || P<=0 || D<=0 || startStaff<0 || endStaff<0){
+      showMessage('راجع البيانات: أدخل طول الفرع والماسورة والقطر والمناسيب وقراءتي القامة بصورة صحيحة.','err');
+      el('out').classList.add('hidden'); return;
+    }
+    if(isTop && (!Number.isFinite(T)||T<=0)){
+      showMessage('اختيار Top يتطلب إدخال سمك جدار الماسورة أكبر من صفر.','err');
+      el('out').classList.add('hidden'); return;
+    }
+    if(firstCount<2 || otherCount<2){
+      showMessage('عدد النقاط لكل ماسورة يجب ألا يقل عن نقطتين.','err');
+      el('out').classList.add('hidden'); return;
+    }
+
+    // External crown elevation = internal invert + internal diameter + one wall thickness.
+    var offset=isTop ? (D+T)/1000 : 0;
+    var pipeCount=Math.ceil(L/P-1e-10);
+    var designHI=startLevel+offset+startStaff;
+    var endHI=endLevel+offset+endStaff;
+    var hiDifference=endHI-designHI;
+    var generated=[];
+
+    for(var i=0;i<pipeCount;i++){
+      var segmentStart=i*P;
+      var segmentLength=Math.min(P,L-segmentStart);
+      var pointsInPipe=(i===0?firstCount:otherCount);
+      // First pipe: start through end (e.g. 0%, 50%, 100%).
+      // Every later pipe: center through end (e.g. 50%, 100%),
+      // omitting its start joint because it is already the previous pipe's end.
+      var firstIndex=(i===0?0:1);
+      var lastIndex=(i===0?pointsInPipe-1:pointsInPipe);
+      for(var j=firstIndex;j<=lastIndex;j++){
+        var fraction=(i===0 ? j/(pointsInPipe-1) : j/pointsInPipe);
+        var distance=segmentStart+segmentLength*fraction;
+        if(generated.length && Math.abs(generated[generated.length-1].distance-distance)<1e-8) continue;
+        var invert=startLevel+(endLevel-startLevel)*(distance/L);
+        var design=invert+offset;
+        var requiredStaff=designHI-design;
+        var station;
+        if(Math.abs(distance)<1e-8) station='START';
+        else if(Math.abs(distance-L)<1e-8) station='END';
+        else if(i===0 && firstCount===3 && j===1) station='CENTER';
+        else if(i>0 && otherCount===2 && j===1) station='CENTER';
+        else station='ST '+(generated.length+1);
+        generated.push({station:station,pipe:i+1,distance:distance,invert:invert,design:design,staff:requiredStaff});
+      }
+    }
+    pipeRows=generated;
+    lastMeta={L:L,P:P,D:D,T:T,isTop:isTop,offset:offset,pipeCount:pipeCount,hiDifference:hiDifference};
+    el('resultBody').innerHTML='';
+    generated.forEach(function(row){
+      var tr=document.createElement('tr');
+      [row.station,row.pipe,fmt(row.distance,2),fmt(row.design,3),fmt(row.staff,3)].forEach(function(value,index){
+        var td=document.createElement('td'); td.textContent=value;
+        if(index>=2) td.className='ltr';
+        tr.appendChild(td);
+      });
+      el('resultBody').appendChild(tr);
+    });
+    el('summary').textContent=pipeCount+' مواسير • '+generated.length+' نقطة';
+    el('stats').innerHTML=
+      '<div class="stat"><b>'+pipeCount+'</b><span>عدد المواسير</span></div>'+
+      '<div class="stat"><b>'+generated.length+'</b><span>نقاط القياس</span></div>'+
+      '<div class="stat"><b>'+fmt((endLevel-startLevel)/L*100,3)+'%</b><span>الميل الطولي</span></div>'+
+      '<div class="stat"><b>'+fmt(hiDifference*1000,1)+' mm</b><span>فرق HI عند الطرفين</span></div>';
+    el('formula').textContent=(isTop
+      ? 'Top الخارجي = Invert + القطر الداخلي + سمك الجدار = '+fmt(offset*1000,1)+' مم. '
+      : 'مرجع التوزين: Invert الداخلي. ')+
+      'القراءات الوسيطة محسوبة من HI البداية. '+(Math.abs(hiDifference)<=0.005
+      ? 'فحص HI: متوافق في حدود 5 مم.'
+      : 'تحذير: فرق HI بين الطرفين '+fmt(hiDifference*1000,1)+' مم؛ راجع قراءة النهاية أو المناسيب، لأن القراءات تفترض ثبات الجهاز.');
+    el('formula').style.color=Math.abs(hiDifference)<=0.005?'#176b4f':'#a12b2b';
+    el('out').classList.remove('hidden');
+    showMessage('تم حساب الشيت بنجاح.','success');
+    el('out').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){
+    showMessage('حدث خطأ أثناء الحساب: '+(error&&error.message?error.message:'خطأ غير معروف'),'err');
+    console.error(error);
+  }
+}
+function resetExample(){
+  el('branch').value='30'; el('pipe').value='6'; el('diam').value='600';
+  el('thick').value=''; el('ref').value='invert'; el('firstN').value='3'; el('otherN').value='2';
+  el('levStart').value='100.000'; el('levEnd').value='99.850';
+  el('staffStart').value='1.500'; el('staffEnd').value='1.650';
+  toggleThickness();
+  calculateSheet();
+  showMessage('تمت إعادة ضبط البيانات للمثال الافتراضي وإعادة حساب الشيت.','success');
+}
+function exportCSV(){
+  if(!pipeRows.length){showMessage('احسب الاستيشنات أولاً قبل التصدير.','err');return;}
+  var data=[['Station','Pipe No.','Distance from start (m)','Design level (m)','Required staff reading (m)']];
+  pipeRows.forEach(function(r){data.push([r.station,r.pipe,fmt(r.distance,2),fmt(r.design,3),fmt(r.staff,3)]);});
+  var csv='\uFEFF'+data.map(function(line){return line.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob); var a=document.createElement('a');
+  a.href=url; a.download='Pipe_Level_Survey.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+window.addEventListener('load',function(){toggleThickness();calculateSheet();});
+</script>
+</body>
+</html>
