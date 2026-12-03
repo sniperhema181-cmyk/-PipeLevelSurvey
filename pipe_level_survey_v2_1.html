@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#123b35">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Pipe Level Survey</title>
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--ink:#172522;--muted:#64736f;--line:#dce5e2;--brand:#14594d;--soft:#e5f2ee;--warn:#fff4d8}
@@ -17,6 +18,7 @@ h2{font-size:16px;margin:0 0 13px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .field input,.field select{width:100%;padding:12px 10px;border:1px solid #cbd8d4;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;min-width:0}
+.field input::placeholder{color:#aaa;font-weight:400}
 .field input:disabled{background:#eef1f0;color:#89938f}
 .hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:9px}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
@@ -43,39 +45,40 @@ th{background:#edf4f1;color:#35554d}tr:last-child td{border-bottom:0}
 <body>
 <header><h1>Pipe Level Survey</h1><p>حساب مناسيب وقراءات استيشنات مواسير الصرف</p></header>
 <main class="wrap">
+<div style="background:#FFF1F2;border:2px solid #DC2626;color:#DC2626;padding:13px;border-radius:12px;text-align:center;font-weight:800;font-size:15px;line-height:1.9;margin-bottom:13px">
+⚠ تنبيه: يجب مراجعة النقاط والتأكد منها في حالة استرداد الملف<br>
+أما إذا أدخلت النقاط بشكل يدوي، تأكد من المناسيب وقراءات القامة<br>
+لكي لا يخطئ البرنامج
+</div>
 <section class="card">
 <h2>1) بيانات الفرع والمواسير</h2>
 <div class="grid">
-<div class="field"><label for="branch">طول الفرع بالكامل (متر)</label><input id="branch" type="number" min="0.01" step="0.01" value="30"></div>
-<div class="field"><label for="pipe">طول الماسورة الواحدة (متر)</label><input id="pipe" type="number" min="0.01" step="0.01" value="6"></div>
-<div class="field"><label for="diam">القطر الداخلي (مم)</label><input id="diam" type="number" min="1" step="1" value="600"></div>
-<div class="field"><label for="thick">سمك الجدار (مم) — مطلوب مع Top</label><input id="thick" type="number" min="0.1" step="0.1" placeholder="مثال: 60"></div>
+<div class="field"><label for="branch">طول الفرع بالكامل (متر)</label><input id="branch" type="number" min="0.01" step="0.01" placeholder="مثال: 30"></div>
+<div class="field"><label for="pipe">طول الماسورة الواحدة (متر)</label><input id="pipe" type="number" min="0.01" step="0.01" placeholder="مثال: 6"></div>
+<div class="field"><label for="diam">القطر الداخلي (مم)</label><input id="diam" type="number" min="1" step="1" placeholder="مثال: 600"></div>
+<div class="field"><label for="thick">سمك الماسورة (مم)</label><input id="thick" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="مثال: 60"></div>
 <div class="field"><label for="ref">مرجع التوزين</label><select id="ref" onchange="toggleThickness()"><option value="invert">Invert — قاع الماسورة الداخلي</option><option value="top">Top — أعلى السطح الخارجي</option></select></div>
 <div class="field"><label for="firstN">عدد نقاط أول ماسورة</label><select id="firstN"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
 <div class="field"><label for="otherN">عدد نقاط كل ماسورة بعدها</label><select id="otherN"><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
 </div>
 <div class="hint">الافتراضي: أول ماسورة بداية + سنتر + نهاية، وباقي المواسير سنتر + نهاية. نقاط الوصل لا تتكرر. عدد النقاط قابل للتغيير.</div>
 </section>
-
 <section class="card">
 <h2>2) المناسيب وقراءات القامة عند طرفي الفرع</h2>
 <div class="grid">
-<div class="field"><label for="levStart">منسوب Invert عند البداية (م)</label><input id="levStart" type="number" step="0.001" value="100.000"></div>
-<div class="field"><label for="levEnd">منسوب Invert عند النهاية (م)</label><input id="levEnd" type="number" step="0.001" value="99.850"></div>
-<div class="field"><label for="staffStart">قراءة القامة عند البداية (م)</label><input id="staffStart" type="number" step="0.001" value="1.500"></div>
-<div class="field"><label for="staffEnd">قراءة القامة عند النهاية (م)</label><input id="staffEnd" type="number" step="0.001" value="1.650"></div>
+<div class="field"><label for="levStart">منسوب Invert عند البداية (م)</label><input id="levStart" type="number" step="0.001" placeholder="مثال: 100.000"></div>
+<div class="field"><label for="levEnd">منسوب Invert عند النهاية (م)</label><input id="levEnd" type="number" step="0.001" placeholder="مثال: 99.850"></div>
+<div class="field"><label for="staffStart">قراءة القامة عند البداية (م)</label><input id="staffStart" type="number" step="0.001" placeholder="مثال: 1.500"></div>
+<div class="field"><label for="staffEnd">قراءة القامة عند النهاية (م)</label><input id="staffEnd" type="number" step="0.001" placeholder="مثال: 1.650"></div>
 </div>
-<div class="hint">قراءة القامة عند البداية تُستخدم لحساب HI ومنها تُحسب القراءات المطلوبة لكل نقطة. قراءة النهاية للمراجعة والتأكد من ثبات خط النظر.</div>
-</section>
-
-<section class="card">
+<div class="hint">المناسيب المدخلة هنا دائمًا Invert داخلي. قراءة البداية تحسب HI، وقراءة النهاية للمراجعة فقط بشرط أن تكون القراءتان من نفس وقفة الجهاز وخط النظر.</div>
+</section><section class="card">
 <div class="actions">
 <button class="primary" type="button" onclick="calculateSheet()">احسب الاستيشنات</button>
 <button class="secondary" type="button" onclick="resetExample()">إعادة ضبط المثال</button>
 </div>
 <div id="message" aria-live="polite"></div>
 </section>
-
 <section class="card hidden" id="out">
 <div class="result-head"><h2 style="margin:0">3) شيت القراءات</h2><span class="pill" id="summary"></span></div>
 <div class="statgrid" id="stats"></div>
@@ -88,10 +91,9 @@ th{background:#edf4f1;color:#35554d}tr:last-child td{border-bottom:0}
 <button class="secondary" type="button" onclick="window.print()">طباعة / حفظ PDF</button>
 </div>
 </section>
-<div class="note"><b>تنبيه مساحي:</b> الحساب يفترض ميلًا منتظمًا بين منسوبي البداية والنهاية، وأن قراءتي القامة على نفس خط النظر دون نقل الجهاز. إذا اختلف HI، لا تعتمد القراءات الناتجة قبل مراجعة الإعدادات.</div>
-<div class="footer">نسخة تجريبية — راجع الحسابات ميدانياً قبل الاعتماد التنفيذي.</div>
+<div class="note"><b>تنبيه مساحي:</b> المناسيب المدخلة هي Invert الداخلي في كل الحالات. عند اختيار Top يحسب البرنامج أعلى السطح الخارجي بإضافة (القطر الداخلي + سمك ماسورة واحد). الحساب يفترض ميلًا منتظمًا. فحص HI بقراءة النهاية صالح فقط إذا كانت قراءتا البداية والنهاية من نفس وقفة الجهاز؛ عند نقل الجهاز لا تقارن HI بينهما مباشرة.</div>
+<div class="footer">نسخة تجريبية V2.2 — راجع الحسابات ميدانياً قبل الاعتماد التنفيذي.</div>
 </main>
-
 <script>
 var pipeRows = [];
 var lastMeta = null;
@@ -103,10 +105,10 @@ function showMessage(message,kind){
 }
 function toggleThickness(){
   var isTop=el('ref').value==='top';
-  // Keep the field editable in both modes; it is mandatory only for Top calculations.
   el('thick').disabled=false;
   el('thick').required=isTop;
-  el('thick').placeholder=isTop?'مطلوب مع Top — مثال: 60':'اختياري مع Invert';
+  el('thick').placeholder=isTop?'مطلوب مع Top — مثال: 60':'مثال: 60';
+  el('thick').setAttribute('aria-label',isTop?'سمك الماسورة بالملليمتر، مطلوب عند اختيار Top':'سمك الماسورة بالملليمتر، اختياري عند اختيار Invert');
 }
 function calculateSheet(){
   try{
@@ -117,39 +119,34 @@ function calculateSheet(){
     var startStaff=numberValue('staffStart'), endStaff=numberValue('staffEnd');
     var firstCount=Number(el('firstN').value), otherCount=Number(el('otherN').value);
     var isTop=el('ref').value==='top';
-
     if(![L,P,D,startLevel,endLevel,startStaff,endStaff].every(Number.isFinite) || L<=0 || P<=0 || D<=0 || startStaff<0 || endStaff<0){
       showMessage('راجع البيانات: أدخل طول الفرع والماسورة والقطر والمناسيب وقراءتي القامة بصورة صحيحة.','err');
       el('out').classList.add('hidden'); return;
     }
     if(isTop && (!Number.isFinite(T)||T<=0)){
-      showMessage('اختيار Top يتطلب إدخال سمك جدار الماسورة أكبر من صفر.','err');
+      showMessage('اختيار Top يتطلب إدخال سمك الماسورة أكبر من صفر.','err');
       el('out').classList.add('hidden'); return;
     }
     if(firstCount<2 || otherCount<2){
       showMessage('عدد النقاط لكل ماسورة يجب ألا يقل عن نقطتين.','err');
       el('out').classList.add('hidden'); return;
     }
-
-    // External crown elevation = internal invert + internal diameter + one wall thickness.
     var offset=isTop ? (D+T)/1000 : 0;
     var pipeCount=Math.ceil(L/P-1e-10);
     var designHI=startLevel+offset+startStaff;
     var endHI=endLevel+offset+endStaff;
     var hiDifference=endHI-designHI;
     var generated=[];
-
     for(var i=0;i<pipeCount;i++){
       var segmentStart=i*P;
       var segmentLength=Math.min(P,L-segmentStart);
       var pointsInPipe=(i===0?firstCount:otherCount);
-      // First pipe: start through end (e.g. 0%, 50%, 100%).
-      // Every later pipe: center through end (e.g. 50%, 100%),
-      // omitting its start joint because it is already the previous pipe's end.
       var firstIndex=(i===0?0:1);
       var lastIndex=(i===0?pointsInPipe-1:pointsInPipe);
       for(var j=firstIndex;j<=lastIndex;j++){
-        var fraction=(i===0 ? j/(pointsInPipe-1) : j/pointsInPipe);
+        var fraction;
+        if(i===0){ fraction=j/(pointsInPipe-1); }
+        else{ fraction=0.5+((j-1)/(pointsInPipe-1))*0.5; }
         var distance=segmentStart+segmentLength*fraction;
         if(generated.length && Math.abs(generated[generated.length-1].distance-distance)<1e-8) continue;
         var invert=startLevel+(endLevel-startLevel)*(distance/L);
@@ -163,8 +160,7 @@ function calculateSheet(){
         else station='ST '+(generated.length+1);
         generated.push({station:station,pipe:i+1,distance:distance,invert:invert,design:design,staff:requiredStaff});
       }
-    }
-    pipeRows=generated;
+    }    pipeRows=generated;
     lastMeta={L:L,P:P,D:D,T:T,isTop:isTop,offset:offset,pipeCount:pipeCount,hiDifference:hiDifference};
     el('resultBody').innerHTML='';
     generated.forEach(function(row){
@@ -183,7 +179,7 @@ function calculateSheet(){
       '<div class="stat"><b>'+fmt((endLevel-startLevel)/L*100,3)+'%</b><span>الميل الطولي</span></div>'+
       '<div class="stat"><b>'+fmt(hiDifference*1000,1)+' mm</b><span>فرق HI عند الطرفين</span></div>';
     el('formula').textContent=(isTop
-      ? 'Top الخارجي = Invert + القطر الداخلي + سمك الجدار = '+fmt(offset*1000,1)+' مم. '
+      ? 'Top الخارجي = Invert + القطر الداخلي + سمك الماسورة = '+fmt(offset*1000,1)+' مم. '
       : 'مرجع التوزين: Invert الداخلي. ')+
       'القراءات الوسيطة محسوبة من HI البداية. '+(Math.abs(hiDifference)<=0.005
       ? 'فحص HI: متوافق في حدود 5 مم.'
@@ -216,7 +212,24 @@ function exportCSV(){
   a.href=url; a.download='Pipe_Level_Survey.csv'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
-window.addEventListener('load',function(){toggleThickness();calculateSheet();});
+window.addEventListener('load',function(){toggleThickness();});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
 </script>
 </body>
-</html>
+</html><div style="text-align:center;margin-top:30px;padding:5px 0 10px;font-family:Tahoma;direction:rtl;background:#fff">
+<div style="border-top:1px solid #C9A227;border-bottom:1px solid #C9A227;padding:16px 10px;max-width:420px;margin:0 auto;background:#fff">
+<div style="font-size:11px;letter-spacing:4px;color:#C9A227;font-weight:700">E   M</div>
+<div style="font-size:24px;font-weight:800;color:#111;margin:8px 0 4px">المهندس / ابراهيم ماهر</div>
+<div style="width:45px;height:1px;background:#C9A227;margin:12px auto"></div>
+<div style="font-size:22px;font-weight:800;color:#111;direction:ltr">0561670806</div>
+<div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
+<a href="tel:0561670806" style="text-decoration:none;background:#1F4E79;color:#fff;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:800">اتصال</a>
+<a href="https://wa.me/966561670806" style="text-decoration:none;background:#25D366;color:#fff;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:800">واتساب</a>
+</div>
+<div style="margin-top:16px;font-size:13px;color:#777;line-height:1.8">ادعوا لأبي بالرحمة والمغفرة<br>🤲 اللهم ارحمه واغفر له واجعل قبره روضة من رياض الجنة</div>
+</div>
+</div>
