@@ -1,0 +1,17 @@
+{
+  "name": "Pipe Level Survey",
+  "short_name": "PipeLevel",
+  "description": "حساب ميول المواسير",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1087/1087813.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
